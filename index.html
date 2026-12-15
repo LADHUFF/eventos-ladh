@@ -94,6 +94,7 @@ function abre(cod){
   var e=EV.filter(function(x){return x.codigo===cod})[0];if(!e)return;
   document.getElementById("fm").innerHTML='<h3>Inscrição</h3><div class="sub">'+esc(e.nome)+' · '+dmy(e.data_ini)+'</div>'
   +'<form id="ff" novalidate><label for="n">Nome completo</label><input id="n" required maxlength="160" autocomplete="name">'
+  +'<label for="ns">Nome social <span style="font-weight:400;color:var(--m)">(opcional)</span></label><input id="ns" maxlength="160" autocomplete="off" placeholder="Como você quer ser chamado(a)">'
   +'<label for="c">CPF</label><input id="c" inputmode="numeric" placeholder="000.000.000-00" required autocomplete="off">'
   +'<label for="d">Data de nascimento</label><input id="d" type="date" required autocomplete="bday">'
   +'<label for="m">E-mail</label><input id="m" type="email" required maxlength="160" autocomplete="email">'
@@ -114,7 +115,7 @@ function envia(e){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return erro("Informe um e-mail válido.");
   if(!document.getElementById("ok").checked)return erro("Marque a caixa de privacidade para continuar.");
   go.disabled=true;go.textContent="Enviando…";
-  api("/rest/v1/rpc/inscrever",{method:"POST",body:JSON.stringify({p_cod:e.codigo,p_cpf:cpf,p_nome:nome,p_nasc:nasc,p_email:mail,p_aceite:true})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+  api("/rest/v1/rpc/inscrever",{method:"POST",body:JSON.stringify({p_cod:e.codigo,p_cpf:cpf,p_nome:nome,p_nasc:nasc,p_email:mail,p_aceite:true,p_social:document.getElementById("ns").value.trim()||null})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
     if(!x.ok){erro((x.j&&x.j.message)||"Não foi possível enviar. Tente novamente.");go.disabled=false;go.textContent="Enviar inscrição";return}
     document.getElementById("fm").innerHTML='<div class="ok"><h3>Inscrição confirmada</h3><div class="sub">'+esc(e.nome)+' · '+dmy(e.data_ini)+'</div><p>Anote a data e o local do evento. No dia, registre a sua presença pelo QR Code da organização. Depois do evento, o certificado fica disponível em <b>certificados.ladh.com.br</b>, com o seu CPF e a data de nascimento.</p><div class="fx"><button class="bt" id="fx">Fechar</button></div></div>';
     document.getElementById("fx").onclick=function(){fecha();carrega()};
