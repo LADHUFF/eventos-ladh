@@ -46,7 +46,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--o2);margin:14px 0
 input{width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.16);border-radius:11px;font:inherit;color:var(--t);background:rgba(255,255,255,.05);color-scheme:dark}
 input::placeholder{color:#5f776a}input:focus{outline:0;border-color:var(--o);box-shadow:0 0 0 3px rgba(253,178,65,.2)}
 .cs{display:flex;gap:11px;align-items:flex-start;margin-top:16px;font-size:13px;line-height:1.5;color:#c9d9d0;font-weight:400}.cs input{width:auto;margin-top:3px;accent-color:var(--o)}.cs b{color:#fff}
-.er{background:rgba(255,90,70,.12);color:#ffb4a8;border:1px solid rgba(255,90,70,.35);border-radius:11px;padding:10px 13px;font-size:14px;margin-top:14px;display:none}.er.on{display:block}
+.ap{font-size:13px;color:var(--m);margin-top:12px}.ap.ok{color:#35e08a}.er{background:rgba(255,90,70,.12);color:#ffb4a8;border:1px solid rgba(255,90,70,.35);border-radius:11px;padding:10px 13px;font-size:14px;margin-top:14px;display:none}.er.on{display:block}
 .fx{display:flex;gap:10px;margin-top:20px}.fx .bt{flex:1}.fx .sec{background:transparent;color:var(--t);border:1px solid rgba(255,255,255,.2);flex:none}.fx .sec:hover{box-shadow:none;background:rgba(255,255,255,.06)}
 .ok h3{color:#35e08a}.ok p{color:#c9d9d0}
 :focus-visible{outline:2px solid var(--o);outline-offset:2px}
@@ -90,19 +90,32 @@ document.addEventListener("click",function(ev){
 function fecha(){document.getElementById("md").classList.remove("on")}
 document.getElementById("md").addEventListener("click",function(e){if(e.target.id==="md")fecha()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")fecha()});
+
+function acha(){
+  var c=document.getElementById("c").value,d=document.getElementById("d").value,ap=document.getElementById("ap");
+  if(!cpfOk(c)||!d||d.length<10)return;
+  var chave=c+"|"+d;if(acha.k===chave)return;acha.k=chave;
+  api("/rest/v1/rpc/cadastro_por_cpf",{method:"POST",body:JSON.stringify({p_cpf:c,p_nasc:d})}).then(function(r){return r.ok?r.json():[]}).then(function(x){
+    if(!x||!x.length)return;x=x[0];
+    var n=document.getElementById("n"),ns=document.getElementById("ns"),m=document.getElementById("m");
+    if(!n.value)n.value=x.nome||"";if(!ns.value)ns.value=x.nome_social||"";if(!m.value)m.value=x.email||"";
+    ap.textContent="Encontramos o seu cadastro e preenchemos os dados. Confira antes de enviar.";ap.className="ap ok";
+  }).catch(function(){});
+}
 function abre(cod){
   var e=EV.filter(function(x){return x.codigo===cod})[0];if(!e)return;
   document.getElementById("fm").innerHTML='<h3>Inscrição</h3><div class="sub">'+esc(e.nome)+' · '+dmy(e.data_ini)+'</div>'
-  +'<form id="ff" novalidate><label for="n">Nome completo</label><input id="n" required maxlength="160" autocomplete="name">'
-  +'<label for="ns">Nome social <span style="font-weight:400;color:var(--m)">(opcional)</span></label><input id="ns" maxlength="160" autocomplete="off" placeholder="Como você quer ser chamado(a)">'
-  +'<label for="c">CPF</label><input id="c" inputmode="numeric" placeholder="000.000.000-00" required autocomplete="off">'
+  +'<form id="ff" novalidate><label for="c">CPF</label><input id="c" inputmode="numeric" placeholder="000.000.000-00" required autocomplete="off">'
   +'<label for="d">Data de nascimento</label><input id="d" type="date" required autocomplete="bday">'
+  +'<div class="ap" id="ap">Se você já participou de algum evento da LADH, preencheremos o restante para você.</div>'
+  +'<label for="n">Nome completo</label><input id="n" required maxlength="160" autocomplete="name">'
+  +'<label for="ns">Nome social <span style="font-weight:400;color:var(--m)">(opcional)</span></label><input id="ns" maxlength="160" autocomplete="off" placeholder="Como você quer ser chamado(a)">'
   +'<label for="m">E-mail</label><input id="m" type="email" required maxlength="160" autocomplete="email">'
   +'<label class="cs"><input id="ok" type="checkbox"><span><b>Privacidade.</b> Seu nome, CPF, data de nascimento e e-mail servem apenas para registrar sua participação e emitir o certificado. O CPF e a data de nascimento não aparecem em nenhuma página pública. Você usará os dois para baixar o certificado em certificados.ladh.com.br.</span></label>'
   +'<div class="er" id="er"></div><div class="fx"><button type="button" class="bt sec" id="cx">Voltar</button><button class="bt" id="go" type="submit">Enviar inscrição</button></div></form>';
   document.getElementById("md").classList.add("on");
   document.getElementById("cx").onclick=fecha;
-  document.getElementById("c").oninput=function(){this.value=cpfMask(this.value)};
+  document.getElementById("c").oninput=function(){this.value=cpfMask(this.value);acha()};document.getElementById("d").onchange=acha;document.getElementById("d").oninput=acha;
   document.getElementById("ff").onsubmit=function(ev){ev.preventDefault();envia(e)};
 }
 function envia(e){
